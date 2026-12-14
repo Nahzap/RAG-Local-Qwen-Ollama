@@ -1,0 +1,5 @@
+# Instala el stack local:
+#   pip install -r rag-local/requirements.txt
+#
+# Este archivo existe por comodidad en la raíz del repo.
+-r rag-local/requirements.txt

@@ -1,0 +1,56 @@
+# --- Local study material (not published) ---
+Course 1/
+docs-setup-brief.md
+NOTICE.md
+*.code-workspace
+SETUP_BRIEF.md
+
+# --- Python ---
+.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Secrets / local env ---
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# --- Vector DB & observability runtime ---
+**/weaviate_data/
+**/.phoenix/
+**/.phoenix_test/
+**/ungraded_lab_2/
+
+# --- OS / IDE ---
+desktop.ini
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# --- Caches & temp ---
+*.log
+*.tmp
+*.temp
+.cache/
+**/huggingface/
+**/.cache/
+*.wasm
+*.zip

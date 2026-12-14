@@ -1,0 +1,7 @@
+weaviate-client>=4.0.0
+openai
+sentence-transformers
+rank-bm25
+python-dotenv
+ipykernel
+requests
