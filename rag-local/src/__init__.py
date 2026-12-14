@@ -1,1 +1,1 @@
-"""Stack RAG local: Ollama, embeddings en CPU y Weaviate."""
+"""Local RAG stack: Ollama, CPU embeddings, and Weaviate."""

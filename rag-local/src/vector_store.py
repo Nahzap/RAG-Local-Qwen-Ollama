@@ -1,4 +1,4 @@
-"""Weaviate local sin vectorizador: los vectores se calculan en Python."""
+"""Local Weaviate without a vectorizer module — vectors come from Python."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ COLLECTION_NAME = "RagDocument"
 
 
 class VectorStore:
-    """Colección de prueba con búsqueda vectorial e híbrida."""
+    """Demo collection with vector and hybrid search."""
 
     def __init__(self) -> None:
         host = os.getenv("WEAVIATE_HOST", "localhost")

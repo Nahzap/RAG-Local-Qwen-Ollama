@@ -1,4 +1,4 @@
-"""Embeddings locales con sentence-transformers, siempre en CPU."""
+"""Local embeddings with sentence-transformers, always on CPU."""
 
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ load_dotenv(_ROOT / ".env")
 
 
 class Embedder:
-    """Vectoriza textos en CPU para dejar la VRAM libre al LLM."""
+    """Embed text on CPU so GPU VRAM stays free for the LLM."""
 
     def __init__(self, model_name: str | None = None) -> None:
         self.model_name = model_name or os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-        # RTX 3070 de 8 GB: la VRAM queda reservada para Ollama y su caché KV.
+        # Keep VRAM reserved for Ollama and its KV cache (e.g. 8 GB laptop GPUs).
         self.device = "cpu"
         self.model = SentenceTransformer(self.model_name, device=self.device)
 

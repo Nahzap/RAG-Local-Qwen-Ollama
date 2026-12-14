@@ -1,4 +1,4 @@
-"""Verifica Weaviate, embeddings en CPU, recuperación y el LLM local."""
+"""Smoke-test Weaviate, CPU embeddings, retrieval, and the local LLM."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ DOCUMENTS = [
     },
     {
         "title": "Ollama",
-        "text": "Ollama serves qwen2.5 7B on the local GPU with a context window of 8192 tokens.",
+        "text": "Ollama serves a quantized Qwen model on the local GPU with a controlled context window.",
     },
 ]
 
@@ -34,24 +34,24 @@ def main() -> int:
     try:
         print("== Weaviate ==")
         if not store.is_ready():
-            print("FALLO: Weaviate no responde en localhost:8080.")
-            print("Levanta el contenedor con: docker compose up -d")
+            print("FAIL: Weaviate is not responding on localhost:8080.")
+            print("Start the container with: docker compose up -d")
             return 1
-        print("conexion: ok")
+        print("connection: ok")
 
         print("\n== Embeddings ==")
         embedder = Embedder()
         vectors = embedder.embed([doc["text"] for doc in DOCUMENTS])
-        print(f"dispositivo: {embedder.model.device}")
+        print(f"device: {embedder.model.device}")
         print(f"dimension: {embedder.dimension}")
         if str(embedder.model.device) != "cpu":
-            print("FALLO: el modelo de embeddings no quedó en CPU.")
+            print("FAIL: embedding model is not on CPU.")
             return 1
         if embedder.dimension != len(vectors[0]):
-            print("FALLO: la dimension no coincide con el vector generado.")
+            print("FAIL: reported dimension does not match the generated vector.")
             return 1
 
-        print("\n== Índice ==")
+        print("\n== Index ==")
         store.reset_collection()
         payload = [
             {**doc, "vector": vector} for doc, vector in zip(DOCUMENTS, vectors, strict=True)
@@ -63,15 +63,15 @@ def main() -> int:
 
         vector_hits = store.search(query_vector, limit=3)
         hybrid_hits = store.hybrid_search(query, query_vector, limit=3)
-        print(f"documentos insertados: {len(DOCUMENTS)}")
-        print("busqueda vectorial:")
+        print(f"documents inserted: {len(DOCUMENTS)}")
+        print("vector search:")
         for hit in vector_hits:
             print(f"  - {hit['title']} (distance={hit['distance']})")
-        print("busqueda hibrida:")
+        print("hybrid search:")
         for hit in hybrid_hits:
             print(f"  - {hit['title']} (score={hit['score']})")
         if not vector_hits or vector_hits[0]["title"] != "Embeddings":
-            print("FALLO: la busqueda vectorial no recuperó el documento esperado.")
+            print("FAIL: vector search did not return the expected top document.")
             return 1
 
         print("\n== LLM ==")
@@ -87,10 +87,10 @@ def main() -> int:
         print("\nstack: ok")
         return 0
     except RuntimeError as exc:
-        print(f"FALLO: {exc}")
+        print(f"FAIL: {exc}")
         return 1
     except Exception as exc:
-        print(f"FALLO: {type(exc).__name__}: {exc}")
+        print(f"FAIL: {type(exc).__name__}: {exc}")
         return 1
     finally:
         store.close()

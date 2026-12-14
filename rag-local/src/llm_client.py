@@ -1,4 +1,4 @@
-"""Cliente HTTP contra el servidor local de Ollama."""
+"""HTTP client for the local Ollama server."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ load_dotenv(_ROOT / ".env")
 
 
 class LLMClient:
-    """Genera texto con un modelo cuantizado servido por Ollama."""
+    """Generate text with a quantized model served by Ollama."""
 
     def __init__(self) -> None:
         self.base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
@@ -26,7 +26,7 @@ class LLMClient:
             messages.append({"role": "system", "content": system})
         messages.append({"role": "user", "content": prompt})
 
-        # API nativo: con qwen3.5, el endpoint /v1 puede vaciar `content` por thinking.
+        # Native API: with qwen3.5, the /v1 endpoint can empty `content` due to thinking.
         base = self.base_url.rstrip("/")
         if base.endswith("/v1"):
             base = base[:-3]
@@ -42,18 +42,18 @@ class LLMClient:
             response = requests.post(url, json=body, timeout=300)
         except requests.RequestException as exc:
             raise RuntimeError(
-                "Ollama no está activo o no responde en "
-                f"{url}. Arranca el servicio y descarga el modelo con "
+                "Ollama is not running or not reachable at "
+                f"{url}. Start the service and pull the model with "
                 f"`ollama pull {self.model}`."
             ) from exc
         if not response.ok:
             raise RuntimeError(
-                f"Ollama respondió HTTP {response.status_code} "
-                f"para el modelo `{self.model}`: {response.text}"
+                f"Ollama returned HTTP {response.status_code} "
+                f"for model `{self.model}`: {response.text}"
             )
 
         message = response.json().get("message") or {}
         content = message.get("content") or ""
         if not content:
-            raise RuntimeError("Ollama devolvió una respuesta vacía.")
+            raise RuntimeError("Ollama returned an empty response.")
         return content
